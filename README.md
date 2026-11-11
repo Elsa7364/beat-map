@@ -6,6 +6,8 @@ Paste in your text, drop a slash ( / ) wherever something changes, give every be
 ("To charm him", "To corner her"), try different versions, and print a one-page script with
 each tactic written above its beat. Then practise your lines with first-letter and cue-card drills.
 
+**Try it: https://elsa7364.github.io/beat-map/**
+
 It runs in your web browser on a laptop or a phone. There's no account, no server and no tracking:
 your work stays on your device.
 
@@ -48,7 +50,7 @@ send it to your monologue partner, and **File → Import** to open one.
 ## Using it
 
 ### Online
-Open the published link (for example `https://YOUR-USERNAME.github.io/beat-map/`). After the first
+Open **https://elsa7364.github.io/beat-map/**. After the first
 visit it works offline too. On a phone you can use **Share → Add to Home Screen** to get an app icon.
 
 ### On your own computer
