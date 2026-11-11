@@ -42,6 +42,7 @@
     setText: function (text) {
       var r = BM.changeText(app.doc, text);
       app.tok = BM.tokenize(text);
+      app._revealed = null; app._cards = null;
       app.sel = null;
       app.cursor = 0;
       app.touch(true);
@@ -54,6 +55,7 @@
       app.tok = BM.tokenize(doc.text);
       app.sel = null;
       app.cursor = 0;
+      app._revealed = null; app._cards = null; app._cmp = null; // practice/compare state belongs to one script
       BM.store.setPref('lastDoc', doc.id);
       refreshDocSelect();
       app.render();
@@ -76,6 +78,7 @@
         b.setAttribute('tabindex', on ? '0' : '-1');
       });
       panel.setAttribute('aria-labelledby', 'tab-' + app.tab);
+      panel.onkeydown = null; // a tab may add its own shortcut keys
       renderers[app.tab](panel, app);
     },
 

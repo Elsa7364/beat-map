@@ -136,6 +136,7 @@ label { font-weight: 600; display: block; margin-bottom: .25rem; }
 .tabs button[aria-selected="true"] .n { background: var(--accent); color: var(--accent-ink); }
 
 main { padding: 1.25rem 0 4rem; outline: none; }
+main:focus-visible { outline: none; }
 .panel-head { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
 .panel-head h2 { margin: 0; }
 .card {
