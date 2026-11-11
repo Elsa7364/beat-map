@@ -63,6 +63,42 @@
     return (s || 'beat-map').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'beat-map';
   };
 
+  /**
+   * Show a modal dialog. body is a Node. Returns a function that closes it.
+   * Focus returns to whatever had it before.
+   */
+  BM.openDialog = function (title, body, opts) {
+    opts = opts || {};
+    var dlg = document.getElementById('dialog');
+    var before = document.activeElement;
+    BM.clear(dlg);
+    var close = function () { if (dlg.open) dlg.close(); };
+    dlg.appendChild(BM.h('div', { class: 'dialog-head' },
+      BM.h('h2', { id: 'dialogTitle', text: title }),
+      BM.h('button', { type: 'button', class: 'btn ghost', 'aria-label': 'Close', onclick: close }, '✕')));
+    dlg.appendChild(BM.h('div', { class: 'dialog-body' }, body));
+    dlg.onclose = function () {
+      if (opts.onClose) opts.onClose(dlg.returnValue);
+      if (before && before.focus) before.focus();
+    };
+    dlg.onclick = function (e) { if (e.target === dlg) close(); }; // click on backdrop
+    dlg.showModal();
+    var first = dlg.querySelector(opts.focus || '.dialog-body input, .dialog-body button, .dialog-body textarea');
+    if (first) first.focus();
+    return close;
+  };
+
+  /** Ask a yes/no question in a dialog. */
+  BM.confirm = function (title, message, yesLabel, onYes) {
+    var close;
+    var body = BM.h('div', null,
+      BM.h('p', { text: message }),
+      BM.h('div', { class: 'row' },
+        BM.h('button', { type: 'button', class: 'btn primary', onclick: function () { close(); onYes(); } }, yesLabel),
+        BM.h('button', { type: 'button', class: 'btn', onclick: function () { close(); } }, 'Cancel')));
+    close = BM.openDialog(title, body, { focus: '.dialog-body .btn:not(.primary)' });
+  };
+
   /** Announce a short message to screen readers and show it as a toast. */
   BM.say = function (msg) {
     var live = document.getElementById('toast');
