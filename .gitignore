@@ -1,0 +1,14 @@
+# Class materials and personal scripts never go in this repository.
+*.pdf
+*.docx
+*.doc
+my-scripts/
+private/
+*.private.json
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
