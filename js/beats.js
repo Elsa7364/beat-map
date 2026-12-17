@@ -38,7 +38,36 @@
 
     root.appendChild(h('div', { class: 'wrap' },
       h('div', { class: 'panel-head' }, h('h2', null, 'Mark beats'), h('span', { class: 'spacer' }), app.versionBar()),
+      sampleGuide(),
       layout));
+
+    // A short "try this" card on copies of samples. After "Got it" it shrinks to one line.
+    function sampleGuide() {
+      var rec = BM.sampleCopy(app.doc);
+      if (!rec) return null;
+      var box = h('div');
+      var startOver = function () { return h('button', { type: 'button', class: 'btn small', onclick: BM.startSampleOver }, 'Start over'); };
+      function draw() {
+        BM.clear(box);
+        if (rec.hideGuide) {
+          box.appendChild(h('div', { class: 'sample-bar hint' },
+            h('span', null, 'This is your copy of a sample.'), startOver(),
+            h('button', { type: 'button', class: 'btn small ghost', onclick: function () { rec.hideGuide = false; BM.setSampleGuideHidden(app.doc, false); draw(); } }, 'Show tips')));
+          return;
+        }
+        box.appendChild(h('div', { class: 'card sample-guide', role: 'note' },
+          h('p', null, h('strong', null, 'This is your own copy to play with.'), ' Nothing you change here can break the sample.'),
+          h('ul', null,
+            h('li', null, 'Tap a red slash to see its tactic and write a note.'),
+            h('li', null, 'Tap between two words to add a beat of your own.'),
+            h('li', null, 'Change anything. You can always start over.')),
+          h('div', { class: 'row' },
+            h('button', { type: 'button', class: 'btn primary small', onclick: function () { rec.hideGuide = true; BM.setSampleGuideHidden(app.doc, true); draw(); } }, 'Got it'),
+            startOver())));
+      }
+      draw();
+      return box;
+    }
 
     // ----- the text -----
     function renderText() {
@@ -235,7 +264,10 @@
         typeSet = h('fieldset', { class: 'type-choices' }, h('legend', null, 'Beat type'),
           BM.BEAT_TYPES.map(function (t) {
             var r = h('input', { type: 'radio', name: 'beatType', value: t.id, checked: beat.type === t.id });
-            r.addEventListener('change', function () { beat.type = t.id; app.touch(); renderText(); refreshLists(); });
+            r.addEventListener('change', function () {
+              beat.type = t.id; app.touch(); renderText(); refreshLists();
+              if (moreSum) moreSum.textContent = ' · ' + t.label;
+            });
             return h('label', { class: 'type-choice type-' + t.id }, r, h('span', null, t.label, h('small', null, t.help)));
           }));
       }
@@ -248,9 +280,22 @@
       }
       var section = h('input', { type: 'text', id: 'beatSection', value: beat.section, placeholder: 'e.g. Opening up' });
       section.addEventListener('input', function () { beat.section = section.value; app.touch(); });
-      var note = h('textarea', { id: 'beatNote', rows: '2' });
+      var note = h('textarea', { id: 'beatNote', rows: '2', placeholder: 'e.g. Slow down. Look at her before the question.' });
       note.value = beat.note;
       note.addEventListener('input', function () { beat.note = note.value; app.touch(); });
+
+      // Less-used settings stay folded away so a beat opens with just Tactic and Note.
+      var typeNow = BM.typeInfo(beat.type);
+      var moreSum = h('span', { class: 'more-sum' }, typeNow ? ' · ' + typeNow.label : '');
+      var more = h('details', { class: 'more' },
+        h('summary', null, 'More options', moreSum),
+        typeSet ? h('div', { class: 'field' }, typeSet) : null,
+        disc ? h('div', { class: 'field' }, disc) : null,
+        h('div', { class: 'field' }, h('label', { for: 'beatSection' }, 'Section title (optional)'), section,
+          h('p', { class: 'hint' }, 'Starts a new section here on the printed script.')),
+        beat.at > 0 ? h('button', { type: 'button', class: 'btn danger', onclick: function () { removeBeat(beat.at); } }, 'Remove this beat') : null);
+      more.open = !!BM.store.getPref('beatMore', false);
+      more.addEventListener('toggle', function () { BM.store.setPref('beatMore', more.open); });
 
       inspector.appendChild(h('div', null,
         h('div', { class: 'row', style: 'margin-bottom:.5rem' },
@@ -266,12 +311,8 @@
           h('div', { class: 'row', style: 'margin-top:.4rem' },
             h('button', { type: 'button', class: 'btn small', onclick: function () { BM.verbBank(tf.setVerb); } }, 'Browse verbs')),
           tips.el),
-        typeSet ? h('div', { class: 'field' }, typeSet) : null,
-        disc ? h('div', { class: 'field' }, disc) : null,
-        h('div', { class: 'field' }, h('label', { for: 'beatNote' }, 'Note (optional)'), note),
-        h('div', { class: 'field' }, h('label', { for: 'beatSection' }, 'Section title (optional)'), section,
-          h('p', { class: 'hint' }, 'Starts a new section here on the printed script.')),
-        beat.at > 0 ? h('button', { type: 'button', class: 'btn danger', onclick: function () { removeBeat(beat.at); } }, 'Remove this beat') : null,
+        h('div', { class: 'field' }, h('label', { for: 'beatNote' }, 'Note'), note),
+        more,
         h('hr', { style: 'border:0;border-top:1px solid var(--line);margin:1rem 0' }),
         h('div', { class: 'list-in' }, h('h3', null, 'All beats'), beatList(v))));
 

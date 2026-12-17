@@ -149,6 +149,17 @@ details.help summary { cursor: pointer; font-weight: 600; }
 details.help dl { margin: .5rem 0 0; }
 details.help dt { font-weight: 700; margin-top: .5rem; }
 details.help dd { margin: 0; }
+details.more { border-top: 1px solid var(--line); padding-top: .75rem; margin-bottom: 1rem; }
+details.more summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; gap: .25rem; list-style: none; }
+details.more summary::-webkit-details-marker { display: none; }
+details.more summary::before { content: '▸'; color: var(--accent); width: 1em; }
+details.more[open] summary::before { content: '▾'; }
+details.more[open] summary { margin-bottom: .75rem; }
+.more-sum { font-weight: 400; color: var(--muted); }
+.sample-guide { background: var(--accent-soft); border-color: var(--accent); margin-bottom: 1rem; }
+.sample-guide p { margin: 0 0 .5rem; }
+.sample-guide ul { margin: 0 0 .75rem; padding-left: 1.2rem; }
+.sample-bar { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin: 0 0 .75rem; }
 .empty { text-align: center; padding: 2.5rem 1rem; color: var(--muted); }
 
 /* Setup */
