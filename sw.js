@@ -1,6 +1,6 @@
 /* Service worker: keeps a copy of the app so it works offline.
  * When you change any file, bump VERSION so browsers pick up the new copy. */
-var VERSION = 'beat-map-v1';
+var VERSION = 'beat-map-v2';
 var FILES = [
   './', 'index.html', 'styles.css', 'print.css', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',

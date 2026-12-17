@@ -50,11 +50,14 @@
 
     var text = h('textarea', { id: 'scriptText', spellcheck: 'false', 'aria-describedby': 'textHint' });
     text.value = doc.text;
-    text.addEventListener('input', BM.debounce(function () {
+    function commitText() {
+      if (text.value === doc.text) return;
       var r = app.setText(text.value);
       updateStats();
       if (r && r.lost) BM.say(r.lost + ' beat' + (r.lost === 1 ? '' : 's') + ' could not be kept because the words around them were deleted.');
-    }, 500));
+    }
+    text.addEventListener('input', BM.debounce(commitText, 500));
+    text.addEventListener('change', commitText); // leaving the box saves right away
     updateStats();
 
     var isEmpty = !doc.text.trim();
