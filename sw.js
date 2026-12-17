@@ -1,6 +1,6 @@
 /* Service worker: keeps a copy of the app so it works offline.
  * When you change any file, bump VERSION so browsers pick up the new copy. */
-var VERSION = 'beat-map-v2';
+var VERSION = 'beat-map-v3';
 var FILES = [
   './', 'index.html', 'styles.css', 'print.css', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
@@ -21,16 +21,21 @@ self.addEventListener('activate', function (e) {
   }).then(function () { return self.clients.claim(); }));
 });
 
-// Serve from the cache straight away; refresh the cache in the background.
+// Get the latest copy from the network so updates show up on the next visit, and keep it
+// for offline use. Offline, or if the network takes more than 3 seconds, use the saved copy.
+var SLOW_MS = 3000;
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(caches.open(VERSION).then(function (cache) {
+    // 'no-cache' asks the server whether the file changed, instead of trusting the browser's own copy.
+    var net = fetch(e.request, { cache: 'no-cache' }).then(function (res) {
+      if (res && res.ok) cache.put(e.request, res.clone());
+      return res;
+    });
     return cache.match(e.request, { ignoreSearch: true }).then(function (hit) {
-      var net = fetch(e.request).then(function (res) {
-        if (res && res.ok) cache.put(e.request, res.clone());
-        return res;
-      }).catch(function () { return hit; });
-      return hit || net;
+      if (!hit) return net;
+      var slow = new Promise(function (resolve) { setTimeout(function () { resolve(hit); }, SLOW_MS); });
+      return Promise.race([net.catch(function () { return hit; }), slow]);
     });
   }));
 });
